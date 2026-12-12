@@ -108,10 +108,21 @@
         try {
           const remoteState = AppStorage.sanitizeState(data);
           const localState = callbacks.getState();
-          if ((remoteState.updatedAt || 0) > (localState.updatedAt || 0)) {
-            callbacks.onRemoteState(remoteState);
-            notifyStatus("synced");
+          // Junta em vez de substituir: registros feitos offline em outro
+          // aparelho não se perdem, e exclusões são respeitadas.
+          const merged = AppStorage.mergeStates(localState, remoteState);
+          const localSig = AppStorage.contentSignature(localState);
+          const mergedSig = AppStorage.contentSignature(merged);
+          const remoteSig = AppStorage.contentSignature(remoteState);
+          if (mergedSig !== localSig) {
+            callbacks.onRemoteState(merged);
             callbacks.onToast("Dados atualizados da nuvem.", "success");
+          }
+          if (mergedSig !== remoteSig) {
+            // A nuvem não tem tudo que este aparelho tem: reenvia a versão combinada
+            schedulePush();
+          } else {
+            notifyStatus("synced");
           }
         } catch (err) {
           console.warn("Ignorando snapshot remoto inválido:", err);
@@ -141,31 +152,28 @@
 
       const cloudState = AppStorage.sanitizeState(snap.data());
       const localHasData = AppStorage.hasMeaningfulData(localState);
-      const localUpdated = localState.updatedAt || 0;
-      const cloudUpdated = cloudState.updatedAt || 0;
 
-      if (!localHasData || cloudUpdated >= localUpdated) {
+      if (!localHasData) {
         callbacks.onRemoteState(cloudState);
         notifyStatus("synced");
         attachRealtimeListener(user.uid);
-      } else if (typeof callbacks.onConflict === "function") {
-        callbacks.onConflict(
-          localState,
-          cloudState,
-          () => {
-            callbacks.onRemoteState(cloudState);
-            notifyStatus("synced");
-            attachRealtimeListener(user.uid);
-          },
-          async () => {
-            await pushStateNow(localState);
-            attachRealtimeListener(user.uid);
-          }
-        );
-      } else {
-        await pushStateNow(localState);
-        attachRealtimeListener(user.uid);
+        return;
       }
+
+      // Os dois lados têm dados: guarda uma cópia local e junta tudo
+      AppStorage.createSnapshot(localState, "Antes de juntar com a nuvem");
+      const merged = AppStorage.mergeStates(localState, cloudState);
+      const mergedSig = AppStorage.contentSignature(merged);
+      if (mergedSig !== AppStorage.contentSignature(localState)) {
+        callbacks.onRemoteState(merged);
+      }
+      if (mergedSig !== AppStorage.contentSignature(cloudState)) {
+        await pushStateNow(merged);
+        callbacks.onToast("Dados deste aparelho e da nuvem foram combinados.", "success");
+      } else {
+        notifyStatus("synced");
+      }
+      attachRealtimeListener(user.uid);
     } catch (err) {
       console.error("Erro na sincronização inicial:", err);
       notifyStatus("error", { message: err.message });

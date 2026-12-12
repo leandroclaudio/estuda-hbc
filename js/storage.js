@@ -7,6 +7,32 @@
   "use strict";
 
   const STORAGE_KEY = "concurso_ciclo_app_v1";
+  const SNAPSHOTS_KEY = STORAGE_KEY + "_snapshots";
+  const CORRUPT_PREFIX = STORAGE_KEY + "_corrompido_";
+  const MAX_SNAPSHOTS = 6;
+  const MAX_TOMBSTONES = 4000;
+
+  // Matérias do ciclo SEFAZ-DF (15 h por volta, 1 h por matéria como ponto de partida)
+  const DEFAULT_SUBJECTS = [
+    "Português",
+    "Direito Administrativo",
+    "Direito Constitucional",
+    "RLM, Estatística e Mat. Financeira",
+    "TI e dados",
+    "Economia e Finanças Públicas",
+    "Direito Tributário",
+    "Contabilidade Geral e Custos",
+    "Direito Financeiro e AFO",
+    "Legislação Tributária do DF",
+    "Auditoria Fiscal",
+    "Contabilidade Pública",
+    "Administração Pública",
+    "LODF e Conhecimentos do DF",
+    "Civil, Empresarial e Penal",
+  ];
+
+  // Informação sobre a última carga (usada pela interface para avisar o usuário)
+  let lastLoadInfo = { recovered: false, corruptKey: null };
 
   /**
    * Cria estado inicial padrão para novos usuários.
@@ -14,24 +40,25 @@
   function createDefaultState() {
     const today = AppUtils.getTodayLocalISO();
     const defaultProfileId = "prof_base";
+    const subjects = DEFAULT_SUBJECTS.map((name, idx) => ({
+      id: "sub_" + String(idx + 1).padStart(2, "0"),
+      name,
+      targetHours: 1,
+    }));
 
     return {
       version: 1,
       updatedAt: 0,
       theme: getPreferredTheme(),
+      deletedIds: {},
       activeProfileId: defaultProfileId,
       profiles: [
         {
           id: defaultProfileId,
-          name: "Base Comum",
+          name: "SEFAZ-DF",
           voltaAtual: 1,
           lapStartDate: today,
-          subjects: [
-            { id: "sub_port", name: "Língua Portuguesa", targetHours: 3 },
-            { id: "sub_const", name: "Direito Constitucional", targetHours: 2 },
-            { id: "sub_adm", name: "Direito Administrativo", targetHours: 2 },
-            { id: "sub_rlm", name: "Raciocínio Lógico", targetHours: 1.5 },
-          ],
+          subjects,
           registros: [],
           voltasHistorico: [],
           aulas: [],
@@ -41,7 +68,7 @@
         running: false,
         startedAt: null,
         accumulatedMs: 0,
-        subjectId: "sub_port",
+        subjectId: subjects[0].id,
       },
     };
   }
@@ -74,6 +101,7 @@
               id: typeof s.id === "string" && s.id ? s.id : AppUtils.generateId("sub"),
               name: s.name.trim(),
               targetHours: Math.max(0.25, AppUtils.roundHours(Number(s.targetHours) || 1)),
+              updatedAt: Number(s.updatedAt) || 0,
             }))
         : [],
       registros: Array.isArray(p.registros)
@@ -88,6 +116,7 @@
               volta: Number.isInteger(r.volta) && r.volta >= 1 ? r.volta : 1,
               note: typeof r.note === "string" ? r.note.trim() : "",
               createdAt: Number(r.createdAt) || Date.now(),
+              updatedAt: Number(r.updatedAt) || 0,
             }))
         : [],
       voltasHistorico: Array.isArray(p.voltasHistorico) ? p.voltasHistorico : [],
@@ -99,8 +128,11 @@
               materia: a.materia.trim(),
               aula: a.aula.trim(),
               topico: typeof a.topico === "string" ? a.topico.trim() : "",
+              materiaCurso: typeof a.materiaCurso === "string" ? a.materiaCurso.trim() : "",
+              tags: Array.isArray(a.tags) ? a.tags.filter((t) => typeof t === "string" && t.trim()).map((t) => t.trim()) : [],
               concluida: Boolean(a.concluida),
               order: typeof a.order === "number" ? a.order : aIdx,
+              updatedAt: Number(a.updatedAt) || 0,
             }))
         : [],
     }));
@@ -119,10 +151,18 @@
           }
         : { running: false, startedAt: null, accumulatedMs: 0, subjectId: "" };
 
+    const deletedIds = {};
+    if (raw.deletedIds && typeof raw.deletedIds === "object") {
+      for (const [id, ts] of Object.entries(raw.deletedIds)) {
+        if (typeof id === "string" && id) deletedIds[id] = Number(ts) || 0;
+      }
+    }
+
     return {
       version: 1,
       updatedAt: Number(raw.updatedAt) || 0,
       theme,
+      deletedIds,
       activeProfileId,
       profiles,
       timer,
@@ -130,28 +170,256 @@
   }
 
   function loadState() {
+    lastLoadInfo = { recovered: false, corruptKey: null };
+    let saved = null;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        const fresh = createDefaultState();
-        saveState(fresh, { touch: false });
-        return fresh;
-      }
-      return sanitizeState(JSON.parse(saved));
+      saved = localStorage.getItem(STORAGE_KEY);
     } catch (err) {
-      console.warn("Erro ao carregar localStorage; restaurando padrão.", err);
+      console.warn("localStorage indisponível.", err);
+    }
+
+    if (!saved) {
+      const fresh = createDefaultState();
+      saveState(fresh, { touch: false });
+      return fresh;
+    }
+
+    try {
+      const state = sanitizeState(JSON.parse(saved));
+      maybeDailySnapshot(state);
+      return state;
+    } catch (err) {
+      // Nunca descarta dados que não conseguimos ler: guarda o texto original
+      // numa chave separada e tenta a cópia automática mais recente.
+      console.warn("Erro ao carregar localStorage; preservando conteúdo original.", err);
+      const corruptKey = CORRUPT_PREFIX + Date.now();
+      try {
+        localStorage.setItem(corruptKey, saved);
+      } catch (e) {
+        console.warn("Não foi possível preservar o conteúdo corrompido.", e);
+      }
+      lastLoadInfo = { recovered: true, corruptKey };
+
+      const snaps = listSnapshots();
+      for (const snap of snaps) {
+        try {
+          const restored = sanitizeState(JSON.parse(snap.data));
+          saveState(restored, { touch: false });
+          lastLoadInfo.restoredFrom = snap.at;
+          return restored;
+        } catch (e) {
+          // tenta a próxima cópia
+        }
+      }
+
       const fresh = createDefaultState();
       saveState(fresh, { touch: false });
       return fresh;
     }
   }
 
+  function getLastLoadInfo() {
+    return lastLoadInfo;
+  }
+
+  /**
+   * Salva no localStorage. Retorna false se o navegador recusar (ex.: cota cheia).
+   */
   function saveState(state, options) {
     const touch = !options || options.touch !== false;
     if (touch) {
       state.updatedAt = Date.now();
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    pruneTombstones(state);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (err) {
+      console.error("Falha ao salvar no localStorage:", err);
+      return false;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Cópias automáticas (snapshots) no próprio navegador
+     ------------------------------------------------------------------------ */
+  function listSnapshots() {
+    try {
+      const raw = localStorage.getItem(SNAPSHOTS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter((s) => s && typeof s.data === "string") : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function summarizeState(state) {
+    const profiles = state && Array.isArray(state.profiles) ? state.profiles : [];
+    return {
+      profiles: profiles.length,
+      registros: profiles.reduce((acc, p) => acc + (p.registros ? p.registros.length : 0), 0),
+      aulas: profiles.reduce((acc, p) => acc + (p.aulas ? p.aulas.length : 0), 0),
+      horas: AppUtils.roundHours(
+        profiles.reduce((acc, p) => acc + (p.registros || []).reduce((a, r) => a + (Number(r.hours) || 0), 0), 0)
+      ),
+    };
+  }
+
+  /**
+   * Guarda uma cópia do estado atual antes de uma operação destrutiva.
+   * Mantém as MAX_SNAPSHOTS mais recentes.
+   */
+  function createSnapshot(state, reason) {
+    if (!hasMeaningfulData(state)) return null;
+    const snap = {
+      id: AppUtils.generateId("snap"),
+      at: Date.now(),
+      reason: reason || "Cópia manual",
+      summary: summarizeState(state),
+      data: JSON.stringify(state),
+    };
+    let list = [snap, ...listSnapshots()].slice(0, MAX_SNAPSHOTS);
+    // Se faltar espaço, descarta as mais antigas até caber
+    while (list.length > 0) {
+      try {
+        localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(list));
+        return snap;
+      } catch (err) {
+        list = list.slice(0, -1);
+      }
+    }
+    return null;
+  }
+
+  function getSnapshotState(snapId) {
+    const snap = listSnapshots().find((s) => s.id === snapId);
+    if (!snap) throw new Error("Cópia não encontrada.");
+    return sanitizeState(JSON.parse(snap.data));
+  }
+
+  function maybeDailySnapshot(state) {
+    const last = listSnapshots()[0];
+    const dayMs = 20 * 60 * 60 * 1000;
+    if (!last || Date.now() - last.at > dayMs) {
+      createSnapshot(state, "Cópia diária automática");
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Exclusões (tombstones) para a sincronização não "ressuscitar" itens
+     ------------------------------------------------------------------------ */
+  function markDeleted(state, ids) {
+    if (!state.deletedIds) state.deletedIds = {};
+    const now = Date.now();
+    for (const id of [].concat(ids)) {
+      if (id) state.deletedIds[id] = now;
+    }
+  }
+
+  function pruneTombstones(state) {
+    const entries = Object.entries(state.deletedIds || {});
+    if (entries.length <= MAX_TOMBSTONES) return;
+    entries.sort((a, b) => b[1] - a[1]);
+    state.deletedIds = Object.fromEntries(entries.slice(0, MAX_TOMBSTONES));
+  }
+
+  /* ------------------------------------------------------------------------
+     Junção de dois estados (aparelho x nuvem)
+     ------------------------------------------------------------------------ */
+  function itemTime(item) {
+    return Math.max(Number(item.updatedAt) || 0, Number(item.createdAt) || 0);
+  }
+
+  /**
+   * Une duas listas por id. Itens excluídos em qualquer lado são removidos.
+   * Quando o item existe nos dois lados, vence o de alteração mais recente
+   * (empate: o lado "primary", que é o estado salvo mais recentemente).
+   * A ordem segue a lista primary; itens só do outro lado vão para o fim.
+   */
+  function mergeById(primaryList, secondaryList, deleted) {
+    const secondaryById = new Map((secondaryList || []).map((it) => [it.id, it]));
+    const result = [];
+    const seen = new Set();
+    for (const it of primaryList || []) {
+      if (deleted[it.id]) continue;
+      const other = secondaryById.get(it.id);
+      result.push(other && itemTime(other) > itemTime(it) ? other : it);
+      seen.add(it.id);
+    }
+    for (const it of secondaryList || []) {
+      if (seen.has(it.id) || deleted[it.id]) continue;
+      result.push(it);
+    }
+    return result;
+  }
+
+  function mergeStates(localState, remoteState) {
+    const local = sanitizeState(JSON.parse(JSON.stringify(localState)));
+    const remote = sanitizeState(JSON.parse(JSON.stringify(remoteState)));
+    const localIsNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
+    const primary = localIsNewer ? local : remote;
+    const secondary = localIsNewer ? remote : local;
+
+    const deleted = { ...secondary.deletedIds, ...primary.deletedIds };
+
+    const secondaryProfiles = new Map(secondary.profiles.map((p) => [p.id, p]));
+    const profiles = [];
+    const seen = new Set();
+
+    for (const p of primary.profiles) {
+      if (deleted[p.id]) continue;
+      seen.add(p.id);
+      const other = secondaryProfiles.get(p.id);
+      if (!other) {
+        profiles.push(p);
+        continue;
+      }
+      const merged = {
+        ...p,
+        subjects: mergeById(p.subjects, other.subjects, deleted),
+        registros: mergeById(p.registros, other.registros, deleted),
+        aulas: mergeById(p.aulas, other.aulas, deleted).sort((a, b) => a.order - b.order),
+      };
+      // Volta mais adiantada vence, com o histórico correspondente
+      if (other.voltaAtual > p.voltaAtual) {
+        merged.voltaAtual = other.voltaAtual;
+        merged.lapStartDate = other.lapStartDate;
+        merged.voltasHistorico = other.voltasHistorico;
+      }
+      for (const lap of merged.voltasHistorico) {
+        recalculateArchivedLap(merged, lap.volta);
+      }
+      profiles.push(merged);
+    }
+    for (const p of secondary.profiles) {
+      if (!seen.has(p.id) && !deleted[p.id]) profiles.push(p);
+    }
+
+    if (profiles.length === 0) {
+      return primary;
+    }
+
+    const activeProfileId = profiles.some((p) => p.id === local.activeProfileId)
+      ? local.activeProfileId
+      : profiles[0].id;
+
+    return {
+      ...primary,
+      // Tema, perfil ativo e cronômetro são preferências deste aparelho
+      theme: local.theme,
+      activeProfileId,
+      timer: local.timer,
+      deletedIds: deleted,
+      profiles,
+      updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
+    };
+  }
+
+  /**
+   * Assinatura do conteúdo sincronizável (ignora carimbos de tempo e preferências locais).
+   */
+  function contentSignature(state) {
+    return JSON.stringify({ profiles: state.profiles, deletedIds: state.deletedIds || {} });
   }
 
   function hasMeaningfulData(state) {
@@ -189,6 +457,28 @@
   /**
    * Retorna a próxima aula não concluída para uma matéria (casamento por nome normalizado).
    */
+  /**
+   * Chave estável de uma aula (usada para preservar o progresso ao reimportar o CSV).
+   */
+  function lessonKey(a) {
+    return [a.materia, a.materiaCurso || "", a.aula, a.topico || ""].map(AppUtils.normalizeText).join("::");
+  }
+
+  /**
+   * Descobre a qual volta pertence uma data: volta atual se for a partir do início dela;
+   * senão, a volta arquivada cujo período contém a data.
+   */
+  function getLapForDate(profile, date) {
+    if (!date || !profile.lapStartDate || date >= profile.lapStartDate) {
+      return profile.voltaAtual;
+    }
+    const laps = [...profile.voltasHistorico].sort((a, b) => b.volta - a.volta);
+    for (const lap of laps) {
+      if (lap.inicio && date >= lap.inicio) return lap.volta;
+    }
+    return laps.length > 0 ? laps[laps.length - 1].volta : profile.voltaAtual;
+  }
+
   function getNextLessonForSubject(profile, subjectName) {
     if (!profile || !Array.isArray(profile.aulas) || profile.aulas.length === 0) {
       return null;
@@ -270,7 +560,18 @@
 
   window.AppStorage = {
     STORAGE_KEY,
+    DEFAULT_SUBJECTS,
     createDefaultState,
+    getLastLoadInfo,
+    listSnapshots,
+    createSnapshot,
+    getSnapshotState,
+    summarizeState,
+    markDeleted,
+    mergeStates,
+    contentSignature,
+    lessonKey,
+    getLapForDate,
     sanitizeState,
     loadState,
     saveState,
