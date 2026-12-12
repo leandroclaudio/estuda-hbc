@@ -250,7 +250,7 @@
         a.concluida ? "true" : "false",
       ]);
     });
-    return buildCsv(rows, ",");
+    return buildCsv(rows, ";");
   }
 
   /**
@@ -280,11 +280,11 @@
    */
   function getSampleCsvContent() {
     return [
-      "ordem_geral,materia_ciclo,ordem_na_materia,materia_curso,aula,topico,serve_para,estudada",
-      '1,Português,1,Português,Aula 09,"Compreensão e interpretação de textos. Tipos e gêneros textuais.","SEFAZ-DF, Bacen",false',
-      "2,Português,2,Português,Aula 04,Estrutura morfossintática do período,\"SEFAZ-DF, Bacen\",false",
-      "3,Direito Tributário,1,Direito Tributário,Aula 00,Conceito de tributos,SEFAZ-DF,false",
-      "4,Direito Tributário,2,Direito Tributário,Aula 01,Princípios tributários,SEFAZ-DF,true",
+      "ordem_geral;materia_ciclo;ordem_na_materia;materia_curso;aula;topico;serve_para;estudada",
+      '1;Português;1;Português;Aula 09;"Compreensão e interpretação de textos. Tipos e gêneros textuais.";"SEFAZ-DF, Bacen";false',
+      '2;Português;2;Português;Aula 04;Estrutura morfossintática do período;"SEFAZ-DF, Bacen";false',
+      "3;Direito Tributário;1;Direito Tributário;Aula 00;Conceito de tributos;SEFAZ-DF;false",
+      "4;Direito Tributário;2;Direito Tributário;Aula 01;Princípios tributários;SEFAZ-DF;true",
     ].join("\n");
   }
 

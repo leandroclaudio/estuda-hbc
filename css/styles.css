@@ -27,8 +27,10 @@
   --warning: #d97706;
 
   --track: #e9ecf1;
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -10px rgba(15, 23, 42, 0.07);
+  --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.06), 0 12px 28px -12px rgba(79, 70, 229, 0.14);
   --shadow-lg: 0 20px 50px -12px rgba(16, 24, 40, 0.25);
+  --card-inset: none;
   --radius: 16px;
   --radius-sm: 10px;
   --radius-xs: 8px;
@@ -39,32 +41,34 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0e1116;
-  --surface: #161a21;
-  --surface-2: #1d222b;
-  --surface-3: #262c37;
-  --text: #eef1f5;
-  --text-2: #b6bdc8;
-  --text-muted: #838c99;
-  --border: #252b35;
-  --border-strong: #323a46;
+  --bg: #0c0f15;
+  --surface: #141821;
+  --surface-2: #1b212d;
+  --surface-3: #242b3a;
+  --text: #eef1f6;
+  --text-2: #b6bfd0;
+  --text-muted: #848e9f;
+  --border: #232a37;
+  --border-strong: #323b4c;
 
   --accent: #8b8cf8;
   --accent-hover: #a5a6fb;
-  --accent-soft: rgba(139, 140, 248, 0.14);
-  --accent-text: #c3c4fd;
-  --on-accent: #0e1116;
+  --accent-soft: rgba(139, 140, 248, 0.15);
+  --accent-text: #c7c8fe;
+  --on-accent: #0c0f15;
 
   --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.12);
+  --success-soft: rgba(52, 211, 153, 0.13);
   --success-text: #6ee7b7;
   --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.12);
+  --danger-soft: rgba(248, 113, 113, 0.13);
   --warning: #fbbf24;
 
-  --track: #252b35;
-  --shadow-sm: none;
-  --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.6);
+  --track: #222936;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color-scheme: dark;
 }
 
@@ -85,6 +89,14 @@ body {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(900px 420px at 14% -8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%),
+    radial-gradient(700px 360px at 88% 0%, color-mix(in srgb, var(--success) 6%, transparent), transparent 60%);
+  background-attachment: fixed;
 }
 
 h1,
@@ -191,7 +203,7 @@ code {
 .profile-select {
   max-width: 132px;
   min-height: 36px;
-  padding: 0 28px 0 12px;
+  padding: 6px 28px 6px 12px;
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 600;
@@ -315,7 +327,8 @@ code {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--card-inset);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card-header {
@@ -368,7 +381,13 @@ code {
 
 /* Resumo da volta */
 .hero-card {
-  padding: 18px 18px 16px;
+  padding: 20px 20px 18px;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%,
+    var(--surface) 62%
+  );
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
 }
 .hero-top {
   display: flex;
@@ -378,17 +397,20 @@ code {
   margin-bottom: 12px;
 }
 .hero-title {
-  font-size: 1.7rem;
+  font-size: 1.75rem;
   font-weight: 750;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
 .hero-pct {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
+  background: var(--accent-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
 }
 .hero-next {
   display: flex;
@@ -396,6 +418,10 @@ code {
   align-items: center;
   gap: 6px 10px;
   margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-2) 78%, transparent);
+  border: 1px solid var(--border);
   font-size: 0.9rem;
 }
 .hero-next:empty {
@@ -452,13 +478,13 @@ code {
 .progress-fill {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #c084fc));
   border-radius: inherit;
-  transition: width 0.35s ease;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .progress-fill.is-done,
 .completed .progress-fill {
-  background: var(--success);
+  background: linear-gradient(90deg, var(--success), #10b981);
 }
 
 /* Lista de matérias */
@@ -472,9 +498,14 @@ code {
   align-items: center;
   gap: 8px;
   border-top: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  transition: background-color 0.15s ease;
 }
 .subject-row:first-child {
   border-top: 0;
+}
+.subject-row.is-next {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
 }
 
 .subject-main {
@@ -483,7 +514,7 @@ code {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px 4px;
+  padding: 12px 8px;
   border: 0;
   background: none;
   color: inherit;
@@ -491,6 +522,10 @@ code {
   text-align: left;
   cursor: pointer;
   border-radius: var(--radius-xs);
+  transition: background-color 0.15s ease;
+}
+.subject-main:hover {
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
 }
 .subject-main:hover .subject-title {
   color: var(--accent);
@@ -669,18 +704,23 @@ select {
 }
 .chip-btn {
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text-2);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
 }
 .chip-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.chip-btn:active {
+  transform: scale(0.96);
 }
 
 .toggle {
@@ -724,7 +764,11 @@ select {
   transform: translateY(1px);
 }
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.72;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border);
+  box-shadow: none;
   cursor: not-allowed;
   transform: none;
 }
@@ -748,6 +792,7 @@ select {
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -932,11 +977,14 @@ select {
 .timer-display {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 2.9rem;
+  font-size: 2.85rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
-  padding: 6px 0 2px;
+  padding: 14px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 }
 .timer-controls {
   display: grid;
@@ -1025,8 +1073,14 @@ select {
 .lessons-container {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  margin-top: 6px;
+  gap: 14px;
+  margin-top: 10px;
+}
+.lesson-group {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-2) 48%, var(--surface));
+  border: 1px solid var(--border);
 }
 .lesson-group-header {
   display: flex;
@@ -1161,8 +1215,12 @@ select {
 .kpi-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px;
+  gap: 3px;
+  padding: 16px;
+}
+.kpi-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover), var(--card-inset);
 }
 .kpi-label {
   font-size: 0.74rem;
@@ -1436,19 +1494,25 @@ select {
 .toast {
   padding: 11px 14px;
   border-radius: 12px;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
   font-size: 0.88rem;
   font-weight: 500;
   box-shadow: var(--shadow-lg);
   animation: toast-in 0.2s ease;
 }
+[data-theme="dark"] .toast {
+  background: var(--surface-2);
+}
 .toast-success {
-  background: var(--text);
+  border-left-color: var(--success);
 }
 .toast-error {
-  background: var(--danger);
-  color: #fff;
+  border-left-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--text);
 }
 @keyframes toast-in {
   from {

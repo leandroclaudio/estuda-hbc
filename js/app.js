@@ -761,7 +761,7 @@
     // Histórico de voltas
     els.historyCountBadge.textContent = String(profile.voltasHistorico.length);
     if (profile.voltasHistorico.length === 0) {
-      els.lapHistoryList.innerHTML = `<div class="empty-state">Nenhuma volta concluída ainda neste perfil. Ao clicar em "Nova volta", o resumo da volta atual ficará salvo aqui.</div>`;
+      els.lapHistoryList.innerHTML = `<div class="empty-state">Nenhuma volta fechada ainda neste perfil. Ao clicar em "Fechar volta", o resumo da volta atual ficará salvo aqui.</div>`;
     } else {
       els.lapHistoryList.innerHTML = profile.voltasHistorico
         .map((lap) => {
