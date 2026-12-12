@@ -2,8 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ciclo de Estudos — Concursos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)" />
+  <title>Ciclo de Estudos</title>
   <script>
     (function () {
       try {
@@ -21,168 +23,175 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Ícones SVG reutilizáveis -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5" /><path d="M8 7h7" /></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M22 20H2" /></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z" /></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14" /></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    </defs>
+  </svg>
+
   <div class="app-shell">
-    <!-- Cabeçalho principal -->
+    <!-- Cabeçalho -->
     <header class="topbar">
-      <div class="topbar-brand">
-        <div class="brand-icon" aria-hidden="true">⏱️</div>
-        <div>
-          <h1>Ciclo de Estudos</h1>
-          <p class="subtitle">Acompanhamento para concursos</p>
-        </div>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Ciclo de Estudos</span>
       </div>
 
-      <div class="topbar-controls">
-        <!-- Seletor e gerenciamento de perfis de ciclo -->
-        <div class="profile-switcher" aria-label="Perfil de ciclo">
-          <label for="profile-select" class="sr-only">Perfil ativo</label>
-          <select id="profile-select" class="profile-select" title="Alternar perfil de ciclo"></select>
-          <button id="btn-manage-profiles" class="btn btn-secondary btn-sm" type="button" title="Criar, renomear ou excluir perfis">
-            Perfis
-          </button>
-        </div>
+      <nav class="main-nav" aria-label="Seções do aplicativo">
+        <button class="nav-tab active" type="button" data-tab="ciclo">
+          <svg class="icon"><use href="#i-cycle" /></svg><span>Ciclo</span>
+        </button>
+        <button class="nav-tab" type="button" data-tab="aulas">
+          <svg class="icon"><use href="#i-book" /></svg><span>Aulas</span>
+        </button>
+        <button class="nav-tab" type="button" data-tab="resumo">
+          <svg class="icon"><use href="#i-chart" /></svg><span>Resumo</span>
+        </button>
+      </nav>
 
-        <div class="topbar-actions">
-          <div class="cloud-controls" id="cloud-controls">
-            <span id="cloud-status-badge" class="badge">Local</span>
-            <button id="btn-cloud-auth" class="btn btn-primary btn-sm" type="button">
-              Conectar nuvem
-            </button>
-          </div>
-          <button id="btn-export-json" class="btn btn-secondary btn-sm" type="button" title="Exportar backup em JSON">
-            Exportar JSON
-          </button>
-          <label class="btn btn-secondary btn-sm file-btn" title="Importar backup em JSON">
-            Importar JSON
-            <input id="input-import-json" type="file" accept="application/json,.json" hidden />
-          </label>
-          <button id="btn-toggle-theme" class="btn btn-icon" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-            🌙
-          </button>
-        </div>
+      <div class="topbar-actions">
+        <label for="profile-select" class="sr-only">Perfil ativo</label>
+        <select id="profile-select" class="profile-select" title="Alternar perfil de ciclo"></select>
+        <span id="cloud-status-badge" class="sync-dot" title="Somente neste aparelho" aria-label="Status da nuvem"></span>
+        <button id="btn-toggle-theme" class="icon-btn" type="button" aria-label="Alternar tema claro e escuro">
+          <svg class="icon"><use href="#i-moon" /></svg>
+        </button>
+        <button id="btn-menu" class="icon-btn" type="button" aria-label="Mais opções" title="Perfis, nuvem e backup">
+          <svg class="icon"><use href="#i-more" /></svg>
+        </button>
       </div>
     </header>
 
-    <!-- Navegação principal -->
-    <nav class="main-nav" aria-label="Seções do aplicativo">
-      <button class="nav-tab active" type="button" data-tab="ciclo">Ciclo e Diário</button>
-      <button class="nav-tab" type="button" data-tab="aulas">Aulas (CSV)</button>
-      <button class="nav-tab" type="button" data-tab="resumo">Resumo</button>
-    </nav>
-
-    <!-- Conteúdo principal -->
     <main class="main-content">
-      <!-- Aba 1: Ciclo e Registro Diário -->
+      <!-- Aba 1: Ciclo e Registro -->
       <section id="tab-ciclo" class="tab-panel active">
-        <div class="dashboard-grid">
-          <!-- Coluna Esquerda: Ciclo de Estudos -->
-          <section class="card cycle-card" aria-labelledby="cycle-heading">
-            <div class="card-header">
-              <div>
-                <h2 id="cycle-heading">Ciclo de Estudos</h2>
-                <p id="cycle-meta-summary" class="muted"></p>
-              </div>
-              <div class="card-header-actions">
-                <button id="btn-new-lap" class="btn btn-primary btn-sm" type="button">
-                  Nova volta
-                </button>
-              </div>
-            </div>
-
-            <!-- Barra de progresso geral da volta -->
-            <div class="overall-progress">
-              <div class="overall-progress-labels">
-                <span id="overall-progress-text">0h / 0h na volta atual</span>
-                <span id="overall-progress-pct">0%</span>
+        <div class="layout-cycle">
+          <div class="col-main">
+            <!-- Resumo da volta -->
+            <section class="card hero-card" aria-labelledby="overall-progress-text">
+              <div class="hero-top">
+                <div>
+                  <p id="cycle-meta-summary" class="eyebrow"></p>
+                  <h1 id="overall-progress-text" class="hero-title">0h de 0h</h1>
+                </div>
+                <div class="hero-pct" id="overall-progress-pct">0%</div>
               </div>
               <div class="progress-track progress-track-lg">
                 <div id="overall-progress-bar" class="progress-fill" style="width: 0%"></div>
               </div>
-            </div>
-
-            <!-- Lista de matérias do ciclo -->
-            <div id="cycle-list" class="cycle-list" aria-live="polite"></div>
-
-            <!-- Formulário para adicionar nova matéria ao ciclo -->
-            <form id="form-add-subject" class="inline-form add-subject-form">
-              <div class="form-field grow">
-                <label for="new-subject-name">Nova matéria</label>
-                <input id="new-subject-name" type="text" placeholder="Ex.: Direito Tributário" required maxlength="80" />
-              </div>
-              <div class="form-field small">
-                <label for="new-subject-hours">Meta (h)</label>
-                <input id="new-subject-hours" type="number" step="0.25" min="0.25" max="200" value="2" required />
-              </div>
-              <button class="btn btn-primary" type="submit">Adicionar</button>
-            </form>
-          </section>
-
-          <!-- Coluna Direita: Cronômetro + Registro Diário + Histórico recente -->
-          <div class="side-column">
-            <section class="card timer-card" aria-labelledby="timer-heading">
-              <div class="card-header">
-                <h2 id="timer-heading">Cronômetro de Estudo</h2>
-                <span id="timer-status-badge" class="badge">Parado</span>
-              </div>
-
-              <div class="timer-display" id="timer-display" aria-live="off">00:00:00</div>
-
-              <div class="form-field">
-                <label for="timer-subject">Matéria do cronômetro</label>
-                <select id="timer-subject"></select>
-              </div>
-
-              <div class="timer-controls">
-                <button id="btn-timer-start" class="btn btn-primary" type="button">Iniciar</button>
-                <button id="btn-timer-pause" class="btn btn-secondary" type="button" disabled>Pausar</button>
-                <button id="btn-timer-reset" class="btn btn-ghost" type="button" disabled>Zerar</button>
-              </div>
-              <button id="btn-timer-log" class="btn btn-success btn-block" type="button" disabled>
-                Registrar tempo no ciclo
-              </button>
+              <div id="hero-next" class="hero-next"></div>
             </section>
 
-            <section class="card log-card" aria-labelledby="log-heading">
+            <!-- Matérias do ciclo -->
+            <section id="cycle-card" class="card cycle-card" aria-labelledby="cycle-heading">
               <div class="card-header">
-                <h2 id="log-heading">Registro Diário</h2>
+                <h2 id="cycle-heading">Matérias da volta</h2>
+                <div class="card-header-actions">
+                  <button id="btn-edit-cycle" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">Editar</button>
+                  <button id="btn-new-lap" class="btn btn-ghost btn-sm" type="button">Fechar volta</button>
+                </div>
               </div>
 
-              <form id="form-add-log" class="stack-form">
-                <div class="form-row-2">
-                  <div class="form-field">
-                    <label for="log-date">Data</label>
-                    <input id="log-date" type="date" required />
-                  </div>
-                  <div class="form-field">
-                    <label for="log-hours">Horas (ou hh:mm)</label>
-                    <input id="log-hours" type="text" placeholder="Ex.: 1.5 ou 1:30" required />
-                  </div>
-                </div>
+              <div id="cycle-list" class="cycle-list" aria-live="polite"></div>
 
-                <div class="quick-hours" aria-label="Atalhos de duração">
-                  <button type="button" class="chip-btn" data-add-hours="0.5">+30m</button>
-                  <button type="button" class="chip-btn" data-add-hours="1">+1h</button>
-                  <button type="button" class="chip-btn" data-add-hours="1.5">+1h30</button>
-                  <button type="button" class="chip-btn" data-add-hours="2">+2h</button>
+              <form id="form-add-subject" class="add-subject-form edit-only">
+                <div class="form-field grow">
+                  <label for="new-subject-name">Nova matéria</label>
+                  <input id="new-subject-name" type="text" placeholder="Ex.: Direito Tributário" required maxlength="80" />
                 </div>
+                <div class="form-field small">
+                  <label for="new-subject-hours">Meta (h)</label>
+                  <input id="new-subject-hours" type="number" step="0.25" min="0.25" max="200" value="1" required />
+                </div>
+                <button class="btn btn-primary" type="submit">Adicionar</button>
+              </form>
+            </section>
+          </div>
 
+          <div class="col-side">
+            <!-- Registrar estudo (manual ou cronômetro) -->
+            <section class="card log-card" aria-labelledby="log-heading">
+              <div class="card-header">
+                <h2 id="log-heading">Registrar estudo</h2>
+                <div class="segmented" role="tablist" aria-label="Forma de registro">
+                  <button class="seg-btn active" type="button" data-log-mode="manual" role="tab">Manual</button>
+                  <button class="seg-btn" type="button" data-log-mode="timer" role="tab">Cronômetro</button>
+                </div>
+              </div>
+
+              <form id="form-add-log" class="stack-form" data-pane="manual">
                 <div class="form-field">
                   <label for="log-subject">Matéria</label>
                   <select id="log-subject" required></select>
                 </div>
 
                 <div class="form-field">
-                  <label for="log-note">Observação (opcional)</label>
-                  <input id="log-note" type="text" placeholder="Ex.: Questões CESPE, revisão..." maxlength="120" />
+                  <label for="log-hours">Tempo</label>
+                  <input id="log-hours" type="text" inputmode="decimal" placeholder="1:30, 1,5 ou 45m" required autocomplete="off" />
+                  <div class="quick-hours" aria-label="Atalhos de duração">
+                    <button type="button" class="chip-btn" data-add-hours="0.5">+30m</button>
+                    <button type="button" class="chip-btn" data-add-hours="1">+1h</button>
+                    <button type="button" class="chip-btn" data-add-hours="1.5">+1h30</button>
+                    <button type="button" class="chip-btn" data-add-hours="2">+2h</button>
+                  </div>
                 </div>
 
-                <button class="btn btn-primary btn-block" type="submit">Salvar registro</button>
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="log-date">Data</label>
+                    <input id="log-date" type="date" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="log-note">Observação</label>
+                    <input id="log-note" type="text" placeholder="Opcional" maxlength="120" />
+                  </div>
+                </div>
+
+                <button class="btn btn-primary btn-block btn-lg" type="submit">Salvar registro</button>
               </form>
+
+              <div class="timer-pane hidden" data-pane="timer">
+                <div class="timer-head">
+                  <span id="timer-status-badge" class="badge">Parado</span>
+                </div>
+                <div class="timer-display" id="timer-display" aria-live="off">00:00:00</div>
+                <div class="form-field">
+                  <label for="timer-subject">Matéria</label>
+                  <select id="timer-subject"></select>
+                </div>
+                <div class="timer-controls">
+                  <button id="btn-timer-start" class="btn btn-primary" type="button">Iniciar</button>
+                  <button id="btn-timer-pause" class="btn btn-secondary" type="button" disabled>Pausar</button>
+                  <button id="btn-timer-reset" class="btn btn-ghost" type="button" disabled>Zerar</button>
+                </div>
+                <button id="btn-timer-log" class="btn btn-success btn-block" type="button" disabled>Salvar tempo no ciclo</button>
+              </div>
             </section>
 
+            <!-- Registros recentes -->
             <section class="card logs-list-card" aria-labelledby="recent-logs-heading">
               <div class="card-header">
-                <h2 id="recent-logs-heading">Registros Recentes</h2>
+                <h2 id="recent-logs-heading">Registros recentes</h2>
                 <span id="logs-count-badge" class="badge">0</span>
               </div>
               <div id="recent-logs-list" class="logs-list"></div>
@@ -191,116 +200,132 @@
         </div>
       </section>
 
-      <!-- Aba 2: Aulas (CSV) -->
+      <!-- Aba 2: Aulas -->
       <section id="tab-aulas" class="tab-panel">
-        <div class="card">
+        <section class="card">
           <div class="card-header wrap-header">
             <div>
-              <h2>Cronograma de Aulas (CSV)</h2>
-              <p class="muted">Importe um CSV com colunas <code>matéria;aula;tópico</code> (separador padrão ponto e vírgula <code>;</code>).</p>
+              <h2>Aulas</h2>
+              <p id="lessons-summary" class="muted">Importe o CSV do curso para acompanhar a próxima aula de cada matéria.</p>
             </div>
             <div class="header-actions-wrap">
-              <button id="btn-download-sample-csv" class="btn btn-secondary btn-sm" type="button">
-                Baixar CSV modelo
-              </button>
               <label class="btn btn-primary btn-sm file-btn">
-                Importar CSV
+                <svg class="icon"><use href="#i-upload" /></svg> Importar CSV
                 <input id="input-import-csv" type="file" accept=".csv,text/csv" hidden />
               </label>
-              <button id="btn-clear-lessons" class="btn btn-danger-ghost btn-sm" type="button">
-                Limpar aulas
+              <button id="btn-export-lessons-csv" class="btn btn-secondary btn-sm" type="button">
+                <svg class="icon"><use href="#i-download" /></svg> Exportar
               </button>
             </div>
           </div>
 
+          <div id="lessons-sync-banner" class="notice hidden">
+            <span id="lessons-sync-text"></span>
+            <button id="btn-sync-missing-subjects" class="btn btn-secondary btn-sm" type="button">Adicionar ao ciclo</button>
+          </div>
+
           <div class="lessons-toolbar">
-            <div class="form-field grow-sm">
-              <label for="lessons-filter-subject">Filtrar por matéria</label>
+            <div class="form-field">
+              <label for="lessons-filter-subject">Matéria</label>
               <select id="lessons-filter-subject">
                 <option value="__all__">Todas as matérias</option>
               </select>
             </div>
-            <div id="lessons-sync-banner" class="lessons-sync-banner hidden">
-              <span id="lessons-sync-text"></span>
-              <button id="btn-sync-missing-subjects" class="btn btn-secondary btn-sm" type="button">
-                Adicionar ao ciclo
-              </button>
+            <div class="form-field">
+              <label for="lessons-filter-tag">Serve para</label>
+              <select id="lessons-filter-tag">
+                <option value="__all__">Todos</option>
+              </select>
             </div>
+            <label class="toggle">
+              <input id="lessons-hide-done" type="checkbox" />
+              <span>Ocultar estudadas</span>
+            </label>
           </div>
 
-          <!-- Formulário rápido para adicionar uma aula manualmente -->
-          <form id="form-add-lesson" class="inline-form lessons-add-form">
-            <div class="form-field">
-              <label for="lesson-materia">Matéria</label>
-              <input id="lesson-materia" type="text" list="lesson-subjects-datalist" placeholder="Ex.: Língua Portuguesa" required maxlength="80" />
-              <datalist id="lesson-subjects-datalist"></datalist>
-            </div>
-            <div class="form-field">
-              <label for="lesson-title">Aula</label>
-              <input id="lesson-title" type="text" placeholder="Ex.: Aula 04" required maxlength="80" />
-            </div>
-            <div class="form-field grow">
-              <label for="lesson-topic">Tópico</label>
-              <input id="lesson-topic" type="text" placeholder="Ex.: Crase e regência" maxlength="160" />
-            </div>
-            <button class="btn btn-secondary" type="submit">Adicionar aula</button>
-          </form>
-
           <div id="lessons-container" class="lessons-container"></div>
-        </div>
+
+          <details class="more-details">
+            <summary>Adicionar aula manualmente, modelo e limpeza</summary>
+            <form id="form-add-lesson" class="lessons-add-form">
+              <div class="form-field">
+                <label for="lesson-materia">Matéria</label>
+                <input id="lesson-materia" type="text" list="lesson-subjects-datalist" placeholder="Ex.: Português" required maxlength="80" />
+                <datalist id="lesson-subjects-datalist"></datalist>
+              </div>
+              <div class="form-field">
+                <label for="lesson-title">Aula</label>
+                <input id="lesson-title" type="text" placeholder="Ex.: Aula 04" required maxlength="80" />
+              </div>
+              <div class="form-field grow">
+                <label for="lesson-topic">Tópico</label>
+                <input id="lesson-topic" type="text" placeholder="Ex.: Crase e regência" maxlength="160" />
+              </div>
+              <button class="btn btn-secondary" type="submit">Adicionar aula</button>
+            </form>
+            <p class="muted small-text">
+              Colunas aceitas: <code>ordem_geral, materia_ciclo, ordem_na_materia, materia_curso, aula, topico, serve_para, estudada</code>.
+              Também funciona o formato simples <code>matéria;aula;tópico</code>. Separador vírgula ou ponto e vírgula.
+            </p>
+            <div class="header-actions-wrap">
+              <button id="btn-download-sample-csv" class="btn btn-ghost btn-sm" type="button">Baixar CSV modelo</button>
+              <button id="btn-clear-lessons" class="btn btn-danger-ghost btn-sm" type="button">Limpar todas as aulas</button>
+            </div>
+          </details>
+        </section>
       </section>
 
-      <!-- Aba 3: Resumo e Histórico -->
+      <!-- Aba 3: Resumo -->
       <section id="tab-resumo" class="tab-panel">
         <div class="kpi-grid" id="summary-kpis">
           <div class="card kpi-card">
-            <span class="kpi-label">Volta Atual</span>
+            <span class="kpi-label">Volta atual</span>
             <strong id="kpi-lap-total" class="kpi-value">0h</strong>
             <span id="kpi-lap-sub" class="kpi-sub">0% da meta</span>
           </div>
           <div class="card kpi-card">
-            <span class="kpi-label">Sequência de Dias</span>
+            <span class="kpi-label">Sequência</span>
             <strong id="kpi-streak" class="kpi-value">0 dias</strong>
             <span id="kpi-best-streak" class="kpi-sub">Melhor: 0 dias</span>
           </div>
           <div class="card kpi-card">
-            <span class="kpi-label">Total no Perfil</span>
+            <span class="kpi-label">Total no perfil</span>
             <strong id="kpi-profile-total" class="kpi-value">0h</strong>
             <span id="kpi-days-count" class="kpi-sub">0 dias estudados</span>
           </div>
           <div class="card kpi-card">
-            <span class="kpi-label">Voltas Concluídas</span>
+            <span class="kpi-label">Voltas fechadas</span>
             <strong id="kpi-laps-completed" class="kpi-value">0</strong>
-            <span id="kpi-profile-name" class="kpi-sub">Base Comum</span>
+            <span id="kpi-profile-name" class="kpi-sub"></span>
           </div>
         </div>
 
         <div class="charts-grid">
           <section class="card">
             <div class="card-header">
-              <h2>Horas por Matéria</h2>
-              <div class="segmented-control" role="group" aria-label="Período do gráfico por matéria">
-                <button id="btn-chart-lap" class="seg-btn active" type="button" data-mode="lap">Volta atual</button>
+              <h2>Horas por matéria</h2>
+              <div class="segmented" role="group" aria-label="Período do gráfico por matéria">
+                <button id="btn-chart-lap" class="seg-btn active" type="button" data-mode="lap">Volta</button>
                 <button id="btn-chart-all" class="seg-btn" type="button" data-mode="all">Total</button>
               </div>
             </div>
-            <p class="muted chart-legend">A linha tracejada indica a meta de horas da matéria na volta.</p>
+            <p class="muted chart-legend">A linha vertical marca a meta da matéria na volta.</p>
             <div id="chart-subjects" class="chart-box"></div>
           </section>
 
           <section class="card">
             <div class="card-header">
-              <h2>Horas por Semana</h2>
-              <span class="badge">Últimas 8 semanas</span>
+              <h2>Horas por semana</h2>
+              <span class="badge">8 semanas</span>
             </div>
-            <p class="muted chart-legend">Agrupamento de segunda a domingo.</p>
+            <p class="muted chart-legend">Semanas de segunda a domingo.</p>
             <div id="chart-weeks" class="chart-box"></div>
           </section>
         </div>
 
         <section class="card history-card">
           <div class="card-header">
-            <h2>Histórico de Voltas</h2>
+            <h2>Voltas fechadas</h2>
             <span id="history-count-badge" class="badge">0</span>
           </div>
           <div id="lap-history-list" class="history-list"></div>
@@ -309,12 +334,50 @@
     </main>
   </div>
 
-  <!-- Modal reutilizável para editar matéria, registro ou gerenciar perfis -->
+  <!-- Menu: perfis, nuvem e backup -->
+  <dialog id="menu-sheet" class="modal sheet">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Opções</h3>
+        <button type="button" class="icon-btn" data-close-menu aria-label="Fechar"><svg class="icon"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="menu-list">
+        <button id="btn-manage-profiles" type="button" class="menu-item">
+          <svg class="icon"><use href="#i-users" /></svg>
+          <span><strong>Perfis de ciclo</strong><small>Criar, renomear ou excluir</small></span>
+        </button>
+        <button id="btn-cloud-auth" type="button" class="menu-item">
+          <svg class="icon"><use href="#i-cloud" /></svg>
+          <span><strong>Nuvem</strong><small id="menu-cloud-sub">Sincronizar celular e computador</small></span>
+        </button>
+        <div class="menu-sep">Backup</div>
+        <button id="btn-export-json" type="button" class="menu-item">
+          <svg class="icon"><use href="#i-download" /></svg>
+          <span><strong>Exportar backup (JSON)</strong><small>Tudo: perfis, registros e aulas</small></span>
+        </button>
+        <label class="menu-item file-btn">
+          <svg class="icon"><use href="#i-upload" /></svg>
+          <span><strong>Importar backup (JSON)</strong><small>Pede confirmação e guarda uma cópia antes</small></span>
+          <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+        </label>
+        <button id="btn-restore-snapshots" type="button" class="menu-item">
+          <svg class="icon"><use href="#i-history" /></svg>
+          <span><strong>Cópias automáticas</strong><small>Restaurar uma versão anterior</small></span>
+        </button>
+        <button id="btn-export-logs-csv" type="button" class="menu-item">
+          <svg class="icon"><use href="#i-download" /></svg>
+          <span><strong>Exportar registros (CSV)</strong><small>Data, matéria e horas para a planilha</small></span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal reutilizável -->
   <dialog id="app-modal" class="modal">
     <form id="modal-form" method="dialog" class="modal-card">
       <div class="modal-header">
         <h3 id="modal-title">Editar</h3>
-        <button id="btn-modal-close" type="button" class="btn btn-icon btn-sm" aria-label="Fechar">✕</button>
+        <button id="btn-modal-close" type="button" class="icon-btn" aria-label="Fechar"><svg class="icon"><use href="#i-close" /></svg></button>
       </div>
       <div id="modal-body" class="modal-body"></div>
       <div id="modal-footer" class="modal-footer">
@@ -324,7 +387,6 @@
     </form>
   </dialog>
 
-  <!-- Container de avisos (toast) -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Firebase SDK (compatível com execução estática sem build) -->
